@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08162F"/>
+      <stop offset="0.5" stop-color="#153B96"/>
+      <stop offset="1" stop-color="#2F6BF0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="28%" cy="16%" r="82%">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="platter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.58" stop-color="#EDF3FC"/>
+      <stop offset="1" stop-color="#B8C9E9"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8AF6CE"/>
+      <stop offset="0.5" stop-color="#4CE3AC"/>
+      <stop offset="1" stop-color="#23BE86"/>
+    </linearGradient>
+    <clipPath id="squircle">
+      <rect x="0" y="0" width="1024" height="1024" rx="232"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#squircle)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <rect width="1024" height="1024" fill="url(#glow)"/>
+    <circle cx="512" cy="536" r="252" fill="#051027" opacity="0.32"/>
+    <circle cx="512" cy="512" r="248" fill="url(#platter)"/>
+    <circle cx="512" cy="512" r="236" fill="none" stroke="#9CB2D6" stroke-opacity="0.45" stroke-width="8"/>
+    <circle cx="512" cy="512" r="186" fill="none" stroke="#8FA6CC" stroke-opacity="0.24" stroke-width="7"/>
+    <circle cx="512" cy="512" r="150" fill="none" stroke="#8FA6CC" stroke-opacity="0.18" stroke-width="6"/>
+    <path d="M 344 380 L 386 420 L 358 446 L 414 482 L 398 516" fill="none" stroke="#1B3C7A" stroke-opacity="0.32" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 319 446 A 212 212 0 0 1 405 326" fill="none" stroke="#FFFFFF" stroke-opacity="0.62" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="512" cy="512" r="66" fill="#0C2354"/>
+    <circle cx="512" cy="512" r="66" fill="none" stroke="#8FA6CC" stroke-opacity="0.5" stroke-width="7"/>
+    <circle cx="512" cy="512" r="25" fill="#173A82"/>
+    <path d="M 847.33 355.63 A 370 370 0 1 1 512.00 130.00 L 512.00 236.00 A 288 288 0 1 0 773.02 390.29 Z" fill="#051027" opacity="0.22" transform="translate(0 9)"/>
+    <path d="M 847.33 355.63 A 370 370 0 1 1 512.00 130.00 L 512.00 236.00 A 288 288 0 1 0 773.02 390.29 Z" fill="url(#mint)"/>
+    <path d="M 512.00 130.00 L 682.00 183.00 L 512.00 236.00 Z" fill="url(#mint)"/>
+  </g>
+</svg>

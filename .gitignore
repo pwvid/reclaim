@@ -1,0 +1,26 @@
+/target/
+/tools/target/
+/dist/
+/.agents/
+/.aws/
+/.codex/
+/.claude/
+.env
+.env.*
+*.img
+*.iso
+*.raw
+*.dd
+/recovered/
+.DS_Store
+Thumbs.db
+
+# Personal editor state and local test output.
+/.idea/
+/.vscode/
+*.swp
+*.swo
+*~
+*.log
+/coverage/
+/lcov.info
