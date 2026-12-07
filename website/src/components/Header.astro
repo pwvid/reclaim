@@ -23,19 +23,22 @@ const links = [
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" href={home} aria-label={t.nav.home}>
-      <Logo size={34} eager />
+      <Logo size={30} eager />
       <span>Reclaim</span>
     </a>
 
     <nav class="nav" aria-label={t.nav.menu}>
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
-      <a href={REPO_URL} rel="noopener"><Icon name="github" size={17} />{t.nav.github}</a>
+      <a class="nav-github" href={REPO_URL} rel="noopener">
+        <Icon name="github" size={17} />
+        {t.nav.github}
+      </a>
     </nav>
 
     <div class="actions">
       <details class="lang" data-dropdown>
         <summary aria-label={t.nav.language}>
-          <Icon name="globe" />
+          <Icon name="globe" size={17} />
           <span class="lang-current">{LANGUAGE_NAMES[locale]}</span>
           <Icon name="chevron" size={14} class="chev" />
         </summary>
@@ -57,6 +60,7 @@ const links = [
           }
         </ul>
       </details>
+
       <a class="btn btn-primary btn-sm header-dl" href={localePath(locale, 'download')}>
         <Icon name="download" size={16} />
         {t.nav.download}
@@ -66,20 +70,19 @@ const links = [
 </header>
 
 <script>
-  // Close language menus on outside click or Escape.
+  // Close the language menu on outside click or Escape.
   const menus = document.querySelectorAll<HTMLDetailsElement>('[data-dropdown]');
-  document.addEventListener('click', (e) => {
-    menus.forEach((m) => {
-      if (m.open && !m.contains(e.target as Node)) m.open = false;
+  document.addEventListener('click', (event) => {
+    menus.forEach((menu) => {
+      if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
     });
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    menus.forEach((m) => {
-      if (m.open) {
-        m.open = false;
-        m.querySelector('summary')?.focus();
-      }
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    menus.forEach((menu) => {
+      if (!menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
     });
   });
 </script>
@@ -89,55 +92,52 @@ const links = [
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: saturate(160%) blur(12px);
-    -webkit-backdrop-filter: saturate(160%) blur(12px);
-    border-bottom: 1px solid transparent;
-    view-transition-name: site-header;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-
-  .site-header:global(.is-scrolled) {
-    border-bottom-color: var(--line);
-    box-shadow: 0 6px 20px -14px rgb(0 0 0 / 0.25);
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
   }
 
   .bar {
     display: flex;
     align-items: center;
     gap: 24px;
-    height: 64px;
+    min-height: 64px;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    font-size: 1.125rem;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    text-decoration: none;
+    min-height: 44px;
+    gap: 9px;
     color: var(--ink);
+    font-family: var(--display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-decoration: none;
   }
 
   .brand:hover {
     color: var(--ink);
+    text-decoration: none;
   }
 
   .nav {
     display: flex;
-    gap: 4px;
-    margin-inline-start: 12px;
+    align-items: center;
+    gap: 2px;
+    margin-inline-start: 8px;
   }
 
   .nav a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 7px;
-    padding: 8px 12px;
-    border-radius: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-bottom: 2px solid transparent;
     color: var(--ink-2);
     font-size: 0.9375rem;
     text-decoration: none;
@@ -145,13 +145,18 @@ const links = [
 
   .nav a:hover {
     color: var(--ink);
-    background: var(--bg-sunken);
+    border-bottom-color: var(--mint);
+    text-decoration: none;
+  }
+
+  .nav-github {
+    margin-inline-start: 6px;
   }
 
   .actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-inline-start: auto;
   }
 
@@ -163,12 +168,12 @@ const links = [
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 38px;
-    padding: 8px 10px;
-    border-radius: 8px;
+    min-height: 44px;
+    padding: 0 9px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
     color: var(--ink-2);
     font-size: 0.9375rem;
-    cursor: pointer;
     list-style: none;
     user-select: none;
   }
@@ -179,7 +184,8 @@ const links = [
 
   .lang summary:hover,
   .lang[open] summary {
-    background: var(--bg-sunken);
+    border-color: var(--line);
+    background: var(--paper-2);
     color: var(--ink);
   }
 
@@ -195,14 +201,14 @@ const links = [
     position: absolute;
     inset-inline-end: 0;
     top: calc(100% + 6px);
-    min-width: 180px;
+    min-width: 184px;
     margin: 0;
     padding: 6px;
     list-style: none;
-    background: var(--surface);
+    background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    box-shadow: 0 12px 30px -18px rgb(16 31 74 / 0.45);
   }
 
   .lang li a {
@@ -210,34 +216,93 @@ const links = [
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 9px 12px;
-    border-radius: 6px;
+    min-height: 44px;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
     color: var(--ink);
-    text-decoration: none;
     font-size: 0.9375rem;
+    text-decoration: none;
   }
 
   .lang li a:hover {
-    background: var(--bg-sunken);
+    background: var(--paper-2);
+    color: var(--ink);
+    text-decoration: none;
   }
 
   .lang li a[aria-current] {
-    color: var(--accent);
     font-weight: 600;
   }
 
-  @media (max-width: 900px) {
+  .lang li a[aria-current] :global(svg) {
+    color: var(--navy);
+  }
+
+  @media (max-width: 960px) {
+    .site-header {
+      position: static;
+    }
+
+    .bar {
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      padding-block: 6px 0;
+    }
+
     .nav {
-      display: none;
+      order: 3;
+      flex: 1 0 100%;
+      flex-wrap: wrap;
+      margin: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .nav a {
+      flex: none;
+      padding-inline: 10px;
+    }
+
+    .nav-github {
+      margin-inline-start: 0;
     }
   }
 
-  @media (max-width: 420px) {
+  @media (max-width: 560px) {
+    .bar {
+      gap: 10px;
+    }
+
     .lang-current {
       display: none;
     }
-    .bar {
-      gap: 12px;
+
+    .lang summary {
+      padding-inline: 8px;
+    }
+
+    .lang ul {
+      inset-inline-start: 0;
+      inset-inline-end: auto;
+    }
+
+    :global([dir='rtl']) .lang ul {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .brand {
+      justify-content: center;
+      min-width: 44px;
+    }
+
+    .brand span {
+      display: none;
+    }
+
+    .header-dl {
+      padding-inline: 12px;
     }
   }
 </style>

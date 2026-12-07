@@ -47,11 +47,11 @@ const { command, copy, copied, deb = false } = Astro.props;
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 16px;
-    padding: 6px 6px 6px 14px;
+    margin-top: 14px;
+    padding: 4px 4px 4px 14px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: var(--code-bg);
+    background: var(--paper-2);
   }
 
   code {
@@ -67,17 +67,17 @@ const { command, copy, copied, deb = false } = Astro.props;
     display: grid;
     place-items: center;
     flex: none;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border: 0;
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--muted);
     cursor: pointer;
   }
 
   .copy:hover {
-    background: var(--surface);
+    background: var(--card);
     color: var(--ink);
   }
 
@@ -88,6 +88,6 @@ const { command, copy, copied, deb = false } = Astro.props;
 
   .copy.done .icon-done {
     display: block;
-    color: var(--accent);
+    color: var(--ink);
   }
 </style>

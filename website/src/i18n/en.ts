@@ -161,7 +161,7 @@ const en = {
   },
   cta: {
     title: 'The sooner you scan, the better your chances.',
-    body: 'Reclaim is free, and the installer is under 10 MB.',
+    body: 'Reclaim is free and open source. Every download is signed.',
   },
   download: {
     title: 'Download Reclaim',

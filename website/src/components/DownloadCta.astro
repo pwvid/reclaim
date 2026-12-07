@@ -25,14 +25,24 @@ const downloadPage = localePath(locale, 'download');
     <Icon name="download" />
     <span data-label>{t.hero.cta}</span>
   </a>
-  <a class="btn btn-ghost" href={downloadPage}><Icon name="monitor" />{t.hero.secondary}</a>
+  <a class="text-link" href={downloadPage}>{t.hero.secondary}</a>
 </div>
 
 <style>
   .cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    align-items: center;
+    gap: 14px 22px;
+  }
+
+  .cta .btn {
+    min-height: 48px;
+    padding-inline: 22px;
+  }
+
+  .cta .text-link {
+    min-height: 44px;
   }
 
   .center {
@@ -43,7 +53,11 @@ const downloadPage = localePath(locale, 'download');
     .cta {
       flex-direction: column;
       align-items: stretch;
-      width: 100%;
+      gap: 10px;
+    }
+
+    .cta .text-link {
+      justify-content: center;
     }
   }
 </style>

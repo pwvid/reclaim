@@ -38,99 +38,111 @@ const p = t.download.platforms;
   <section class="intro">
     <div class="wrap">
       <div class="download-heading">
-        <div class="app-icon"><Logo size={48} eager /></div>
+        <span class="app-icon"><Logo size={44} eager /></span>
         <h1>{t.download.title}</h1>
       </div>
       <p class="lead">{t.download.lead}</p>
       <p class="version">
         <span>{versionPre}<strong data-release-version>{release.version}</strong>{versionPost}</span>
         {date && <span data-release-stale>{fill(t.hero.released, { date })}</span>}
-        <a href={release.notesUrl} rel="noopener" class="link-arrow">
-          {t.download.notes}
-          <Icon name="arrow" size={15} class="flip" />
-        </a>
+        <a href={release.notesUrl} rel="noopener">{t.download.notes}</a>
       </p>
     </div>
   </section>
 
   <section class="platforms-section" aria-label={t.download.title}>
     <div class="wrap">
-      <div class="before"><Warn locale={locale} id="before-title" /></div>
+      <Warn locale={locale} id="before-title" variant="inline" />
 
       <div class="platforms">
         <!-- Windows -->
-        <article class="card" data-os-card="windows" data-reveal style="--i:0" aria-labelledby="win-title">
-          <span class="badge">{t.download.recommended}</span>
-          <h2 id="win-title"><Icon name="monitor" size={25} />{p.windows.name}</h2>
-          <p class="detail">{p.windows.detail}</p>
-          <p class="scans">{p.windows.scans}</p>
-          <div class="buttons">
-            <a class="btn btn-primary" href={dl.windows.url} data-dl="windows">
-              <Icon name="download" />
-              {t.download.exe}
-            </a>
+        <article class="platform" data-os-card="windows" aria-labelledby="win-title">
+          <div class="platform-head">
+            <span class="platform-n" aria-hidden="true">01</span>
+            <h2 id="win-title">{p.windows.name}</h2>
+            <span class="badge">{t.download.recommended}</span>
+            <p class="detail">{p.windows.detail}</p>
           </div>
-          <p class="file" dir="ltr">
-            <code>.exe</code>
-            {size('windows') && <span data-release-stale>{size('windows')}</span>}
-          </p>
-          <p class="how">{p.windows.how}</p>
-          <a class="alt" href={dl['windows-zip'].url} data-dl="windows-zip">{t.download.portable}</a>
+          <div class="platform-body">
+            <p class="scans">{p.windows.scans}</p>
+            <div class="buttons">
+              <a class="btn btn-primary" href={dl.windows.url} data-dl="windows">
+                <Icon name="download" />
+                {t.download.exe}
+              </a>
+            </div>
+            <p class="file" dir="ltr">
+              <code>.exe</code>
+              {size('windows') && <span data-release-stale>{size('windows')}</span>}
+            </p>
+            <p class="how">{p.windows.how}</p>
+            <a class="alt" href={dl['windows-zip'].url} data-dl="windows-zip">{t.download.portable}</a>
+          </div>
         </article>
 
         <!-- macOS -->
-        <article class="card" data-os-card="macos" data-reveal style="--i:1" aria-labelledby="mac-title">
-          <span class="badge">{t.download.recommended}</span>
-          <h2 id="mac-title"><Icon name="command" size={25} />{p.macos.name}</h2>
-          <p class="detail">{p.macos.detail}</p>
-          <p class="scans">{p.macos.scans}</p>
-          <div class="buttons">
-            <a class="btn btn-primary" href={dl['macos-arm'].url} data-dl="macos-arm" data-mac-arch="arm">
-              <Icon name="download" />
-              {t.download.arm}
-            </a>
-            <a class="btn btn-ghost" href={dl['macos-intel'].url} data-dl="macos-intel" data-mac-arch="intel">
-              <Icon name="download" />
-              {t.download.intel}
-            </a>
+        <article class="platform" data-os-card="macos" aria-labelledby="mac-title">
+          <div class="platform-head">
+            <span class="platform-n" aria-hidden="true">02</span>
+            <h2 id="mac-title">{p.macos.name}</h2>
+            <span class="badge">{t.download.recommended}</span>
+            <p class="detail">{p.macos.detail}</p>
           </div>
-          <p class="file" dir="ltr">
-            <code>.pkg</code>
-            {size('macos-arm') && <span data-release-stale>{size('macos-arm')}</span>}
-          </p>
-          <p class="how">{p.macos.how}</p>
-          <span class="alt-group">
-            {t.download.portable}:
-            <a class="alt" href={dl['macos-arm-zip'].url} data-dl="macos-arm-zip">{t.download.arm}</a>
-            ·
-            <a class="alt" href={dl['macos-intel-zip'].url} data-dl="macos-intel-zip">{t.download.intel}</a>
-          </span>
+          <div class="platform-body">
+            <p class="scans">{p.macos.scans}</p>
+            <div class="buttons">
+              <a class="btn btn-primary" href={dl['macos-arm'].url} data-dl="macos-arm" data-mac-arch="arm">
+                <Icon name="download" />
+                {t.download.arm}
+              </a>
+              <a class="btn btn-ghost" href={dl['macos-intel'].url} data-dl="macos-intel" data-mac-arch="intel">
+                <Icon name="download" />
+                {t.download.intel}
+              </a>
+            </div>
+            <p class="file" dir="ltr">
+              <code>.pkg</code>
+              {size('macos-arm') && <span data-release-stale>{size('macos-arm')}</span>}
+            </p>
+            <p class="how">{p.macos.how}</p>
+            <span class="alt-group">
+              {t.download.portable}:
+              <a class="alt" href={dl['macos-arm-zip'].url} data-dl="macos-arm-zip">{t.download.arm}</a>
+              <span aria-hidden="true">·</span>
+              <a class="alt" href={dl['macos-intel-zip'].url} data-dl="macos-intel-zip">{t.download.intel}</a>
+            </span>
+          </div>
         </article>
 
         <!-- Linux -->
-        <article class="card" data-os-card="linux" data-reveal style="--i:2" aria-labelledby="linux-title">
-          <span class="badge">{t.download.recommended}</span>
-          <h2 id="linux-title"><Icon name="terminal" size={25} />{p.linux.name}</h2>
-          <p class="detail">{p.linux.detail}</p>
-          <p class="scans">{p.linux.scans}</p>
-          <div class="buttons">
-            <a class="btn btn-primary" href={dl['linux-deb'].url} data-dl="linux-deb">
-              <Icon name="download" />
-              {t.download.deb}
-            </a>
+        <article class="platform" data-os-card="linux" aria-labelledby="linux-title">
+          <div class="platform-head">
+            <span class="platform-n" aria-hidden="true">03</span>
+            <h2 id="linux-title">{p.linux.name}</h2>
+            <span class="badge">{t.download.recommended}</span>
+            <p class="detail">{p.linux.detail}</p>
           </div>
-          <p class="file" dir="ltr">
-            <code>.deb</code>
-            {size('linux-deb') && <span data-release-stale>{size('linux-deb')}</span>}
-          </p>
-          <p class="how">{p.linux.how}</p>
-          <CopyCommand
-            command={`sudo apt install ./${dl['linux-deb'].asset}`}
-            copy={t.download.copy}
-            copied={t.download.copied}
-            deb
-          />
-          <a class="alt" href={dl['linux-zip'].url} data-dl="linux-zip">{t.download.portable}</a>
+          <div class="platform-body">
+            <p class="scans">{p.linux.scans}</p>
+            <div class="buttons">
+              <a class="btn btn-primary" href={dl['linux-deb'].url} data-dl="linux-deb">
+                <Icon name="download" />
+                {t.download.deb}
+              </a>
+            </div>
+            <p class="file" dir="ltr">
+              <code>.deb</code>
+              {size('linux-deb') && <span data-release-stale>{size('linux-deb')}</span>}
+            </p>
+            <p class="how">{p.linux.how}</p>
+            <CopyCommand
+              command={`sudo apt install ./${dl['linux-deb'].asset}`}
+              copy={t.download.copy}
+              copied={t.download.copied}
+              deb
+            />
+            <a class="alt" href={dl['linux-zip'].url} data-dl="linux-zip">{t.download.portable}</a>
+          </div>
         </article>
       </div>
     </div>
@@ -138,17 +150,12 @@ const p = t.download.platforms;
 
   <section class="extras">
     <div class="wrap extras-grid">
-      <div class="extra" data-reveal>
-        <Icon name="shield" size={22} class="extra-icon" />
+      <div class="extra">
         <h2>{t.download.verifyTitle}</h2>
         <p>{t.download.verifyBody}</p>
-        <a class="link-arrow" href={release.notesUrl} rel="noopener">
-          {t.download.allFiles}
-          <Icon name="arrow" size={15} class="flip" />
-        </a>
+        <a class="text-link" href={release.notesUrl} rel="noopener">{t.download.allFiles}</a>
       </div>
-      <div class="extra" data-reveal>
-        <Icon name="code" size={22} class="extra-icon" />
+      <div class="extra">
         <h2>{t.download.sourceTitle}</h2>
         <p>{t.download.sourceBody}</p>
         <pre dir="ltr"><code>git clone {REPO_URL}.git
@@ -161,7 +168,7 @@ cargo run --release --locked</code></pre>
 
 <style>
   .intro {
-    padding-block: clamp(24px, 4vw, 48px) 24px;
+    padding-block: clamp(36px, 5vw, 64px) clamp(28px, 4vw, 44px);
   }
 
   .download-heading {
@@ -171,12 +178,12 @@ cargo run --release --locked</code></pre>
   }
 
   .app-icon {
-    flex: 0 0 auto;
+    flex: none;
   }
 
   h1 {
     min-width: 0;
-    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.25rem);
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
     letter-spacing: -0.03em;
   }
 
@@ -186,6 +193,7 @@ cargo run --release --locked</code></pre>
   }
 
   .intro .lead {
+    max-width: 62ch;
     margin-top: 16px;
   }
 
@@ -204,73 +212,70 @@ cargo run --release --locked</code></pre>
     font-weight: 600;
   }
 
-  .before {
-    margin-bottom: 24px;
-  }
-
-  .scans {
-    margin-top: 14px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: var(--bg-sunken);
-    color: var(--ink-2);
-    font-size: 0.875rem;
-  }
-
   .platforms {
+    margin-top: 36px;
+    border-top: 1px solid var(--line);
+  }
+
+  .platform {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr);
+    gap: 16px clamp(32px, 6vw, 72px);
+    padding-block: clamp(28px, 4vw, 40px);
+    border-bottom: 1px solid var(--line);
   }
 
-  .card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: 28px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    transition:
-      opacity 0.7s var(--ease-out),
-      transform 0.7s var(--ease-out),
-      border-color 0.2s ease;
-    transition-delay: calc(var(--i, 0) * 70ms);
+  .platform-head {
+    display: grid;
+    align-content: start;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 4px 10px;
   }
 
-  .card.is-recommended {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
+  .platform-n {
+    padding-top: 8px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+  }
+
+  .platform-head h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    letter-spacing: -0.02em;
+  }
+
+  .detail {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 0.9375rem;
   }
 
   .badge {
     display: none;
-    position: absolute;
-    top: -11px;
-    inset-inline-start: 24px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--accent-ink);
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 6px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--mint);
+    color: var(--mint-ink);
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.6;
   }
 
-  .card.is-recommended .badge {
-    display: inline-block;
+  .platform.is-recommended .badge {
+    display: inline-flex;
   }
 
-  .card h2 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 1.5rem;
+  .platform-body {
+    min-width: 0;
   }
 
-  .detail {
-    margin-top: 4px;
-    color: var(--muted);
+  .scans {
+    padding-inline-start: 14px;
+    border-inline-start: 2px solid var(--line-strong);
+    color: var(--ink-2);
     font-size: 0.9375rem;
   }
 
@@ -278,7 +283,7 @@ cargo run --release --locked</code></pre>
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 24px;
+    margin-top: 18px;
   }
 
   .buttons .btn {
@@ -289,7 +294,7 @@ cargo run --release --locked</code></pre>
     display: flex;
     flex-wrap: wrap;
     gap: 4px 12px;
-    margin-top: 12px;
+    margin-top: 10px;
     color: var(--muted);
     font-size: 0.8125rem;
   }
@@ -303,93 +308,95 @@ cargo run --release --locked</code></pre>
   }
 
   .how {
-    margin-top: 20px;
-    padding-top: 20px;
+    margin-top: 18px;
+    padding-top: 18px;
     border-top: 1px solid var(--line);
     color: var(--ink-2);
     font-size: 0.9375rem;
-    flex: 1;
   }
 
   .alt,
   .alt-group {
-    margin-top: 16px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    min-height: 44px;
+    margin-top: 8px;
     color: var(--muted);
     font-size: 0.875rem;
   }
 
   .alt-group .alt {
     margin-top: 0;
-    unicode-bidi: isolate;
   }
 
   .alt:hover {
-    color: var(--accent);
+    color: var(--link);
   }
 
   .extras {
-    padding-block: clamp(56px, 8vw, 96px) var(--section);
+    padding-block: clamp(48px, 7vw, 88px) var(--section);
   }
 
   .extras-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 24px clamp(32px, 6vw, 80px);
   }
 
   .extra {
-    display: grid;
-    align-content: start;
-    gap: 10px;
-    padding: 28px;
-    border-radius: var(--radius-lg);
-    background: var(--bg-sunken);
-  }
-
-  .extra :global(.extra-icon) {
-    color: var(--accent);
-    margin-bottom: 6px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
   }
 
   .extra h2 {
-    font-size: 1.1875rem;
+    font-size: 1.375rem;
+    letter-spacing: -0.015em;
   }
 
   .extra p {
+    max-width: 58ch;
+    margin-top: 8px;
     color: var(--muted);
     font-size: 0.9375rem;
   }
 
-  .extra .link-arrow {
-    margin-top: 6px;
+  .extra .text-link {
+    margin-top: 12px;
+    min-height: 44px;
     font-size: 0.9375rem;
   }
 
   pre {
-    margin: 6px 0 0;
+    margin: 14px 0 0;
     padding: 16px;
     overflow-x: auto;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: var(--code-bg);
+    background: var(--paper-2);
     font-size: 0.8125rem;
     line-height: 1.7;
     text-align: left;
   }
 
-  @media (max-width: 960px) {
-    .platforms {
+  @media (max-width: 900px) {
+    .platform {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .extras-grid {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  @media (max-width: 720px) {
-    .extras-grid {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 560px) {
+    .download-heading {
+      align-items: flex-start;
     }
-    .card,
-    .extra {
-      padding: 22px;
+
+    .platform-head {
+      grid-template-columns: 32px minmax(0, 1fr);
     }
   }
 </style>

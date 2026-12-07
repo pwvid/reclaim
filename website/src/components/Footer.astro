@@ -1,7 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import Icon from './Icon.astro';
-import { LANGUAGE_NAMES, LOCALES, localePath, useDict, type Locale, type PageKey } from '../i18n';
+import { LANGUAGE_NAMES, LOCALES, localePath, useDict, withBase, type Locale, type PageKey } from '../i18n';
 import { REPO_URL, RELEASES_URL } from '../lib/release';
 
 interface Props {
@@ -16,117 +15,151 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="wrap grid">
+  <div class="wrap top">
     <div class="about">
       <a class="brand" href={home}>
-        <Logo size={26} />
+        <Logo size={24} />
         <span>Reclaim</span>
       </a>
       <p>{t.footer.tagline}</p>
     </div>
 
-    <nav aria-label={t.footer.product}>
-      <h2>{t.footer.product}</h2>
-      <ul role="list">
-        <li><a href={localePath(locale, 'download')}>{t.nav.download}</a></li>
-        <li><a href={`${home}#features`}>{t.nav.features}</a></li>
-        <li><a href={`${home}#formats`}>{t.nav.formats}</a></li>
-        <li><a href={`${home}#faq`}>{t.nav.faq}</a></li>
-      </ul>
-    </nav>
-
-    <nav aria-label={t.footer.project}>
-      <h2>{t.footer.project}</h2>
-      <ul role="list">
-        <li><a class="project-link" href={REPO_URL} rel="noopener"><Icon name="github" size={17} />{t.footer.source}</a></li>
-        <li><a class="project-link" href={RELEASES_URL} rel="noopener"><Icon name="tag" size={17} />{t.footer.releases}</a></li>
-        <li><a class="project-link" href={`${REPO_URL}/issues`} rel="noopener"><Icon name="issue" size={17} />{t.footer.issues}</a></li>
-        <li><a class="project-link" href={`${REPO_URL}/blob/main/docs/DEVELOPMENT.md`} rel="noopener"><Icon name="book" size={17} />{t.footer.docs}</a></li>
-      </ul>
-    </nav>
-
-    <nav aria-label={t.nav.language}>
-      <h2>{t.nav.language}</h2>
-      <ul role="list" class="langs">
-        {
-          LOCALES.map((l) => (
-            <li>
-              <a href={localePath(l, page)} lang={l} hreflang={l} aria-current={l === locale ? 'true' : undefined}>
-                {LANGUAGE_NAMES[l]}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+    <nav class="links" aria-label={t.footer.project}>
+      <a href={localePath(locale, 'download')}>{t.nav.download}</a>
+      <a href={`${home}#features`}>{t.nav.features}</a>
+      <a href={`${home}#formats`}>{t.nav.formats}</a>
+      <a href={`${home}#faq`}>{t.nav.faq}</a>
+      <a href={REPO_URL} rel="noopener">{t.footer.source}</a>
+      <a href={RELEASES_URL} rel="noopener">{t.footer.releases}</a>
+      <a href={`${REPO_URL}/issues`} rel="noopener">{t.footer.issues}</a>
+      <a href={`${REPO_URL}/blob/main/docs/DEVELOPMENT.md`} rel="noopener">{t.footer.docs}</a>
     </nav>
   </div>
-  <div class="wrap legal">
-    <p>© {year} latiefahmad · {t.footer.license}</p>
-    <a class="slint-attribution" href="https://slint.dev/">
-      <img src="/brand/made-with-slint.svg" width="106" height="48" alt="Made with Slint" loading="lazy" />
-    </a>
+
+  <div class="wrap bottom">
+    <nav class="langs" aria-label={t.nav.language}>
+      {
+        LOCALES.map((l) => (
+          <a href={localePath(l, page)} lang={l} hreflang={l} aria-current={l === locale ? 'true' : undefined}>
+            {LANGUAGE_NAMES[l]}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="legal">
+      <p>© {year} latiefahmad · {t.footer.license}</p>
+      <a class="slint" href="https://slint.dev/" rel="noopener">
+        <img
+          src={withBase('/brand/made-with-slint.svg')}
+          width="106"
+          height="48"
+          alt="Made with Slint"
+          loading="lazy"
+        />
+      </a>
+    </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
     border-top: 1px solid var(--line);
-    background: var(--bg-sunken);
-    padding-block: 56px 32px;
+    background: var(--paper-2);
+    padding-block: 40px 28px;
     font-size: 0.9375rem;
   }
 
-  .grid {
-    display: grid;
-    grid-template-columns: 1.4fr repeat(3, 1fr);
-    gap: 40px;
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 28px 48px;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    font-weight: 650;
-    font-size: 1.0625rem;
-    text-decoration: none;
+    min-height: 44px;
+    gap: 8px;
     color: var(--ink);
+    font-family: var(--display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .brand:hover {
+    color: var(--ink);
+    text-decoration: none;
   }
 
   .about p {
-    max-width: 30ch;
+    max-width: 34ch;
+    margin-top: 8px;
     color: var(--muted);
   }
 
-  h2 {
-    margin-bottom: 14px;
-    font-size: 0.8125rem;
-    font-weight: 600;
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    max-width: 620px;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .links a:hover {
     color: var(--ink);
-    letter-spacing: 0.02em;
+    text-decoration: underline;
+    text-decoration-color: var(--mint);
+    text-decoration-thickness: 2px;
   }
 
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 10px;
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.875rem;
   }
 
-  a {
+  .langs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+  }
+
+  .langs a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     color: var(--muted);
     text-decoration: none;
   }
 
-  a:hover {
+  .langs a:hover {
     color: var(--ink);
-  }
-
-  .project-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    text-decoration: underline;
+    text-decoration-color: var(--mint);
+    text-decoration-thickness: 2px;
   }
 
   .langs a[aria-current] {
@@ -134,35 +167,35 @@ const year = new Date().getFullYear();
     font-weight: 600;
   }
 
-  .langs {
-    grid-template-columns: repeat(2, max-content);
-    column-gap: 20px;
-  }
-
   .legal {
-    margin-top: 48px;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.875rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
   }
 
-  .slint-attribution {
-    display: inline-block;
-    margin-block-start: 12px;
+  .slint {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 6px;
   }
 
-  .slint-attribution img {
+  .slint img {
     display: block;
-    height: auto;
+    height: 32px;
+    width: auto;
   }
 
-  @media (max-width: 820px) {
-    .grid {
-      grid-template-columns: 1fr 1fr;
+  @media (max-width: 760px) {
+    .top,
+    .bottom {
+      display: grid;
+      justify-content: stretch;
     }
-    .about {
-      grid-column: 1 / -1;
+
+    .links {
+      max-width: none;
     }
   }
 </style>

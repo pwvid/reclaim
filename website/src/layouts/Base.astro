@@ -11,6 +11,7 @@ import {
   dirOf,
   localePath,
   useDict,
+  withBase,
   type Locale,
   type PageKey,
 } from '../i18n';
@@ -37,7 +38,7 @@ const alternates =
         ...LOCALES.map((l) => ({ hreflang: l, href: abs(localePath(l, page)) })),
         { hreflang: 'x-default', href: abs(localePath(DEFAULT_LOCALE, page)) },
       ];
-const ogImage = abs('/og.png');
+const ogImage = abs(withBase('/og.png'));
 ---
 
 <!doctype html>
@@ -45,22 +46,21 @@ const ogImage = abs('/og.png');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
     {canonical && <link rel="canonical" href={canonical} />}
     {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
-    <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1422" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="48x48" />
+    <link rel="icon" href={withBase('/favicon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="manifest" href={withBase('/site.webmanifest')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
     <link rel="preconnect" href="https://api.github.com" crossorigin />
 
     <meta property="og:type" content="website" />
@@ -90,30 +90,5 @@ const ogImage = abs('/og.png');
     <Footer locale={locale} page={page ?? ''} />
     <ReleaseRefresh />
     <Lightbox locale={locale} />
-    <script>
-      // Reveal sections as they scroll into view.
-      const items = document.querySelectorAll('[data-reveal]');
-      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        items.forEach((el) => el.classList.add('is-in'));
-      } else {
-        const io = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              entry.target.classList.add('is-in');
-              io.unobserve(entry.target);
-            }
-          },
-          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-        );
-        items.forEach((el) => io.observe(el));
-      }
-
-      // Lift the header off the page once scrolling starts.
-      const header = document.querySelector('.site-header');
-      const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
-      onScroll();
-      window.addEventListener('scroll', onScroll, { passive: true });
-    </script>
   </body>
 </html>

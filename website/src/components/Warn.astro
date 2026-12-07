@@ -1,81 +1,137 @@
 ---
-import Icon from './Icon.astro';
 import { useDict, type Locale } from '../i18n';
 
+/**
+ * The "stop writing to the drive" warning. On the landing page it is a
+ * full-width amber band directly after the hero; on the download page it is an
+ * inline note above the platform list.
+ */
 interface Props {
   locale: Locale;
   id?: string;
+  variant?: 'band' | 'inline';
 }
 
-const { locale, id = 'warn-title' } = Astro.props;
+const { locale, id = 'warn-title', variant = 'band' } = Astro.props;
 const t = useDict(locale);
 const cases = [t.warn.external, t.warn.internal];
 ---
 
-<aside class="warn" aria-labelledby={id}>
-  <Icon name="alert" size={22} class="warn-icon" />
-  <div>
-    <h2 id={id}>{t.warn.title}</h2>
-    <p class="body">{t.warn.body}</p>
-    <ul role="list">
+<section class:list={['warn', variant]} aria-labelledby={id}>
+  <div class:list={['inner', variant === 'band' && 'wrap']}>
+    <div class="head">
+      <h2 id={id}>{t.warn.title}</h2>
+      <p>{t.warn.body}</p>
+    </div>
+    <ul class="cases" role="list">
       {
-        cases.map((c) => (
+        cases.map((c, i) => (
           <li>
-            <strong>{c.lead}:</strong> {c.text}
+            <span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <strong>{c.lead}</strong>
+              <p>{c.text}</p>
+            </div>
           </li>
         ))
       }
     </ul>
   </div>
-</aside>
+</section>
 
 <style>
   .warn {
-    display: flex;
-    gap: 16px;
-    align-items: flex-start;
-    padding: 22px 24px;
-    border: 1px solid color-mix(in srgb, var(--warn) 30%, var(--line));
-    border-radius: var(--radius-lg);
     background: var(--warn-soft);
+    color: var(--ink);
   }
 
-  .warn :global(.warn-icon) {
-    flex: none;
-    margin-top: 2px;
-    color: var(--warn);
+  .band {
+    border-block: 1px solid var(--warn-line);
   }
 
-  h2 {
-    font-size: 1.0625rem;
-    letter-spacing: -0.01em;
-    margin-bottom: 6px;
-  }
-
-  .body {
-    color: var(--ink-2);
-  }
-
-  ul {
+  .inner {
     display: grid;
-    gap: 10px;
-    margin: 14px 0 0;
-    padding: 14px 0 0;
-    border-top: 1px solid color-mix(in srgb, var(--warn) 22%, transparent);
-    list-style: none;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 28px clamp(32px, 6vw, 80px);
+    padding-block: clamp(32px, 5vw, 56px);
+  }
+
+  .head h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    letter-spacing: -0.02em;
+  }
+
+  .head p {
+    max-width: 54ch;
+    margin-top: 10px;
     color: var(--ink-2);
-    font-size: 0.96875rem;
+  }
+
+  .cases {
+    display: grid;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cases li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--warn-line);
+  }
+
+  .cases li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .n {
+    padding-top: 2px;
+    color: var(--warn);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
   }
 
   strong {
+    display: block;
+    margin-bottom: 3px;
     color: var(--ink);
     font-weight: 600;
   }
 
+  .cases p {
+    color: var(--ink-2);
+    font-size: 0.96875rem;
+  }
+
+  .inline {
+    border: 1px solid var(--warn-line);
+    border-radius: var(--radius);
+  }
+
+  .inline .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 22px;
+  }
+
+  @media (max-width: 900px) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   @media (max-width: 640px) {
-    .warn {
+    .inner {
+      padding-block: 28px;
+    }
+
+    .inline .inner {
       padding: 18px;
-      gap: 12px;
     }
   }
 </style>

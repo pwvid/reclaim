@@ -163,7 +163,7 @@ const fr: Dict = {
   },
   cta: {
     title: 'Plus vous analysez tôt, plus vos chances sont grandes.',
-    body: 'Reclaim est gratuit et l’installateur pèse moins de 10 Mo.',
+    body: 'Reclaim est gratuit et open source. Chaque téléchargement est signé.',
   },
   download: {
     title: 'Télécharger Reclaim',

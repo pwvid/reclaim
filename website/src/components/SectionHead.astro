@@ -1,0 +1,91 @@
+---
+/**
+ * The ledger heading used at the start of each major section: a short mint
+ * tick, a plain-language label, and a hairline that runs to the margin.
+ */
+interface Props {
+  id: string;
+  label: string;
+  title: string;
+  lead?: string;
+  tone?: 'paper' | 'band';
+}
+
+const { id, label, title, lead, tone = 'paper' } = Astro.props;
+---
+
+<header class:list={['section-head', tone]}>
+  <p class="marker">
+    <span class="tick" aria-hidden="true"></span>
+    <span class="label">{label}</span>
+    <span class="line" aria-hidden="true"></span>
+  </p>
+  <h2 class="h2" id={id}>{title}</h2>
+  {lead && <p class="lead">{lead}</p>}
+</header>
+
+<style>
+  .section-head {
+    display: grid;
+    gap: 14px;
+    max-width: 760px;
+  }
+
+  .marker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .tick {
+    flex: none;
+    width: 44px;
+    height: 2px;
+    background: var(--mint);
+  }
+
+  .label {
+    flex: 0 1 auto;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .line {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .lead {
+    margin-top: 2px;
+  }
+
+  .band .label {
+    color: var(--band-muted);
+  }
+
+  .band h2 {
+    color: var(--band-ink);
+  }
+
+  .band .line {
+    background: var(--band-line);
+  }
+
+  .band .lead {
+    color: var(--band-muted);
+  }
+
+  @media (max-width: 560px) {
+    .tick {
+      width: 28px;
+    }
+
+    .label {
+      font-size: 0.875rem;
+    }
+  }
+</style>

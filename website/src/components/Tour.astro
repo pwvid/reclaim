@@ -5,10 +5,8 @@ import { dirOf, useDict, type Locale } from '../i18n';
 import { rectStyle, screenImage, type Rect, type Screen } from '../lib/screens';
 
 /**
- * "How it works" as a guided tour: each step shows the matching app screen and
- * highlights the part of the window it talks about. Steps advance on their own
- * while the tour is on screen and the browser tab is visible, unless the
- * visitor prefers reduced motion.
+ * "How it works" as a static stepper. The visitor chooses a step; the matching
+ * part of the real app screenshot is outlined. Nothing advances on its own.
  */
 interface Props {
   locale: Locale;
@@ -28,7 +26,11 @@ const plan: { screen: Screen; rect: Rect }[] = [
   { screen: 'results', rect: { x: 870, y: 128, w: 268, h: 578 } },
   { screen: 'results', rect: { x: 866, y: 710, w: 276, h: 52 } },
 ];
-const steps = t.steps.items.map((item, i) => ({ ...item, ...plan[i], style: rectStyle(plan[i].rect, rtl) }));
+const steps = t.steps.items.map((item, i) => ({
+  ...item,
+  ...plan[i],
+  style: rectStyle(plan[i].rect, rtl),
+}));
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
@@ -50,9 +52,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <span class="n" aria-hidden="true">{pad(i + 1)}</span>
           <span class="text">
             <span class="title">{s.title}</span>
-            <span class="body"><span>{s.body}</span></span>
+            <span class="body">{s.body}</span>
           </span>
-          <span class="progress" aria-hidden="true" />
         </button>
       ))
     }
@@ -62,10 +63,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <AppWindow locale={locale}>
       <div class="screens">
         <div class="screen is-active" data-screen-view="sources">
-          <ScreenPicture image={images.sources} alt={t.hero.shotDrives} sizes="(min-width: 1024px) 640px, calc(100vw - 32px)" />
+          <ScreenPicture
+            image={images.sources}
+            alt={t.hero.shotDrives}
+            sizes="(min-width: 1024px) 640px, calc(100vw - 40px)"
+          />
         </div>
-        <div class="screen" data-screen-view="results">
-          <ScreenPicture image={images.results} alt={t.hero.shotResults} sizes="(min-width: 1024px) 640px, calc(100vw - 32px)" />
+        <div class="screen" data-screen-view="results" hidden>
+          <ScreenPicture
+            image={images.results}
+            alt={t.hero.shotResults}
+            sizes="(min-width: 1024px) 640px, calc(100vw - 40px)"
+          />
         </div>
         <span class="spot" style={steps[0].style} aria-hidden="true" />
       </div>
@@ -74,26 +83,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </div>
 
 <script>
-  const STEP_MS = 2000;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-
   document.querySelectorAll<HTMLElement>('[data-tour]').forEach((tour) => {
     const tabs = [...tour.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const panel = tour.querySelector<HTMLElement>('[role="tabpanel"]')!;
-    const spot = tour.querySelector<HTMLElement>('.spot')!;
+    const panel = tour.querySelector<HTMLElement>('[role="tabpanel"]');
+    const spot = tour.querySelector<HTMLElement>('.spot');
     const views = [...tour.querySelectorAll<HTMLElement>('[data-screen-view]')];
+    if (!panel || !spot || !tabs.length) return;
+
+    const panelEl = panel;
+    const spotEl = spot;
     let current = 0;
-    let timer = 0;
-    let visible = false;
-    let remaining = STEP_MS;
-    let startedAt = 0;
-    let running = false;
 
     function select(index: number, focus = false) {
-      window.clearTimeout(timer);
-      running = false;
-      remaining = STEP_MS;
-      tabs.forEach((tab) => tab.classList.remove('is-timing'));
       current = (index + tabs.length) % tabs.length;
       tabs.forEach((tab, i) => {
         const on = i === current;
@@ -101,34 +102,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
         tab.tabIndex = on ? 0 : -1;
       });
       const tab = tabs[current];
-      panel.setAttribute('aria-labelledby', tab.id);
-      views.forEach((v) => v.classList.toggle('is-active', v.dataset.screenView === tab.dataset.screen));
-      spot.setAttribute('style', tab.dataset.rect ?? '');
+      panelEl.setAttribute('aria-labelledby', tab.id);
+      views.forEach((view) => {
+        const on = view.dataset.screenView === tab.dataset.screen;
+        view.classList.toggle('is-active', on);
+        view.hidden = !on;
+      });
+      spotEl.setAttribute('style', tab.dataset.rect ?? '');
       if (focus) tab.focus();
-      void tab.offsetWidth;
-      tab.classList.add('is-timing');
-      schedule();
-    }
-
-    function schedule() {
-      const shouldRun = visible && !document.hidden && !reduce.matches;
-      if (shouldRun === running) return;
-      if (running) {
-        remaining = Math.max(0, remaining - (performance.now() - startedAt));
-        window.clearTimeout(timer);
-      }
-      running = shouldRun;
-      tour.classList.toggle('is-playing', running);
-      if (!running) return;
-      startedAt = performance.now();
-      timer = window.setTimeout(() => select(current + 1), remaining);
     }
 
     tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => {
-        select(i);
-      });
-      tab.addEventListener('keydown', (e) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (event) => {
         const rtl = getComputedStyle(tour).direction === 'rtl';
         const moves: Record<string, number> = {
           ArrowDown: 1,
@@ -137,84 +123,77 @@ const pad = (n: number) => String(n).padStart(2, '0');
           ArrowLeft: rtl ? 1 : -1,
         };
         let next: number | null = null;
-        if (e.key in moves) next = current + moves[e.key];
-        else if (e.key === 'Home') next = 0;
-        else if (e.key === 'End') next = tabs.length - 1;
+        if (event.key in moves) next = current + moves[event.key];
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
         if (next === null) return;
-        e.preventDefault();
+        event.preventDefault();
         select(next, true);
       });
     });
-
-    document.addEventListener('visibilitychange', schedule);
-    reduce.addEventListener('change', schedule);
-    tabs[current].classList.add('is-timing');
-
-    new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        schedule();
-      },
-      { threshold: 0 },
-    ).observe(tour);
   });
 </script>
 
 <style>
   .tour {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(32px, 5vw, 64px);
-    align-items: center;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+    margin-top: clamp(32px, 4vw, 48px);
   }
 
   .steps {
-    display: grid;
-    gap: 6px;
+    border-top: 1px solid var(--line);
   }
 
   [role='tab'] {
     position: relative;
-    display: flex;
-    gap: 16px;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 14px;
     width: 100%;
-    padding: 18px 20px;
-    overflow: hidden;
-    border: 1px solid transparent;
-    border-radius: 12px;
+    min-height: 44px;
+    padding: 18px 4px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
     background: transparent;
     color: inherit;
     font: inherit;
     text-align: start;
     cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease;
   }
 
-  [role='tab']:hover {
-    background: var(--bg-sunken);
+  [role='tab']::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: -1px;
+    width: 3px;
+    height: calc(100% + 1px);
+    background: transparent;
   }
 
-  [role='tab'][aria-selected='true'] {
-    border-color: var(--line);
-    background: var(--surface);
-    box-shadow: var(--shadow);
+  [role='tab']:hover .title {
+    text-decoration: underline;
+    text-decoration-color: var(--mint);
+    text-decoration-thickness: 2px;
+  }
+
+  [role='tab'][aria-selected='true']::before {
+    background: var(--mint);
   }
 
   .n {
-    flex: none;
     padding-top: 2px;
     color: var(--muted);
     font-family: var(--mono);
     font-size: 0.8125rem;
-    font-weight: 600;
-    transition: color 0.2s ease;
   }
 
-  [aria-selected='true'] .n {
-    color: var(--accent);
+  [role='tab'][aria-selected='true'] .n {
+    color: var(--ink);
+    font-weight: 600;
   }
 
   .text {
@@ -226,62 +205,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
     font-size: 1.0625rem;
     font-weight: 600;
     letter-spacing: -0.01em;
+    line-height: 1.35;
   }
 
   .body {
-    display: block;
     color: var(--muted);
     font-size: 0.9375rem;
     line-height: 1.55;
   }
 
-  /* Collapse descriptions of inactive steps on large screens for a calmer list. */
-  @media (min-width: 1024px) {
-    [role='tab'] .body {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      transition:
-        grid-template-rows 0.35s ease,
-        opacity 0.25s ease;
-    }
-    [role='tab'] .body > :global(*) {
-      overflow: hidden;
-    }
-    [role='tab'][aria-selected='true'] .body {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
-  }
-
-  .progress {
-    position: absolute;
-    inset-inline: 20px;
-    bottom: 0;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-
-  :global([dir='rtl']) .progress {
-    transform-origin: right;
-  }
-
-  .is-timing .progress {
-    animation: progress 2s linear forwards;
-    animation-play-state: paused;
-  }
-
-  .is-playing .is-timing .progress {
-    animation-play-state: running;
-  }
-
-  @keyframes progress {
-    to {
-      transform: scaleX(1);
-    }
+  .stage {
+    min-width: 0;
   }
 
   .screens {
@@ -291,47 +225,29 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .screen {
     grid-area: 1 / 1;
-    opacity: 0;
-    transition: opacity 0.45s ease;
   }
 
-  .screen.is-active {
-    opacity: 1;
+  .screen[hidden] {
+    display: none;
   }
 
   .spot {
     position: absolute;
-    border: 2px solid var(--accent);
-    border-radius: 10px;
-    box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent),
-      0 0 0 9999px rgb(10 12 16 / 0.16);
+    border: 2px solid var(--mint);
+    background: color-mix(in srgb, var(--mint) 9%, transparent);
+    box-shadow: 0 0 0 3px rgb(99 230 184 / 0.22);
     pointer-events: none;
-    transition:
-      left 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-      top 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-      width 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-      height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   @media (max-width: 1023px) {
     .tour {
       grid-template-columns: minmax(0, 1fr);
     }
-    .stage {
-      order: -1;
-    }
-    .steps {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   @media (max-width: 560px) {
-    .steps {
-      grid-template-columns: minmax(0, 1fr);
-    }
     [role='tab'] {
-      padding: 14px 16px;
+      padding-block: 15px;
     }
   }
 </style>

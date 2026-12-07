@@ -50,11 +50,24 @@ export function fill(template: string, values: Record<string, string>): string {
 
 export type PageKey = '' | 'download';
 
+/**
+ * GitHub Pages serves this repository from /reclaim/. Astro exposes the
+ * configured base as BASE_URL, so every internal link and public asset keeps
+ * the project path even when the site is previewed locally.
+ */
+const rawBase = import.meta.env.BASE_URL || '/';
+export const BASE = rawBase === '/' ? '' : rawBase.replace(/\/+$/, '');
+
+/** Prefix a root-relative public path with the deployment base. */
+export function withBase(path: string): string {
+  return `${BASE}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 /** Root-relative URL of a page in a locale, always with a trailing slash. */
 export function localePath(locale: Locale, page: PageKey = ''): string {
   const prefix = locale === DEFAULT_LOCALE ? '' : `/${locale}`;
   const path = page ? `/${page}` : '';
-  return `${prefix}${path}/`;
+  return `${BASE}${prefix}${path}/`;
 }
 
 /** `getStaticPaths` entries for a page in every locale; English lives at the root. */

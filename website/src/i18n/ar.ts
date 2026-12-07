@@ -163,7 +163,7 @@ const ar: Dict = {
   },
   cta: {
     title: 'كلما فحصت أبكر، زادت فرصتك.',
-    body: 'Reclaim مجاني، وحجم ملف التثبيت أقل من 10 MB.',
+    body: 'Reclaim مجاني ومفتوح المصدر. كل تنزيل موقَّع.',
   },
   download: {
     title: 'تنزيل Reclaim',

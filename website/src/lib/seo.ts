@@ -1,5 +1,5 @@
 import type { Dict } from '../i18n/en';
-import type { Locale } from '../i18n';
+import { localePath, withBase, type Locale } from '../i18n';
 import { REPO_URL, type Release } from './release';
 
 /** schema.org SoftwareApplication: eligible for Google's software app rich result. */
@@ -16,14 +16,12 @@ export function softwareApp(t: Dict, locale: Locale, release: Release, pageUrl: 
     operatingSystem: 'Windows, macOS, Linux',
     softwareVersion: release.version,
     ...(release.date ? { datePublished: release.date.slice(0, 10) } : {}),
-    downloadUrl: new URL(locale === 'en' ? '/download/' : `/${locale}/download/`, site).href,
+    downloadUrl: new URL(localePath(locale, 'download'), site).href,
     installUrl: release.notesUrl,
     license: 'https://opensource.org/license/mit',
     isAccessibleForFree: true,
     inLanguage: ['en', 'he', 'ar', 'es', 'fr', 'de', 'ru'],
-    image: new URL('/og.png', site).href,
-    screenshot: new URL('/og.png', site).href,
-    fileSize: '8MB',
+    image: new URL(withBase('/og.png'), site).href,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     sameAs: [REPO_URL],
   };
@@ -34,7 +32,7 @@ export function website(t: Dict, locale: Locale, site: URL) {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Reclaim',
-    url: new URL('/', site).href,
+    url: new URL(withBase('/'), site).href,
     inLanguage: locale,
     description: t.footer.tagline,
   };

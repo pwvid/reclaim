@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { LANGUAGE_NAMES, LOCALES, localePath, useDict } from '../i18n';
 
 const t = useDict('en');
+const home = localePath('en');
 ---
 
 <Base locale="en" page={null} title={t.meta.notFoundTitle} description={t.notFound.body} noindex>
@@ -11,7 +12,7 @@ const t = useDict('en');
       <p class="code">404</p>
       <h1>{t.notFound.title}</h1>
       <p class="lead">{t.notFound.body}</p>
-      <a class="btn btn-primary" href="/">{t.notFound.back}</a>
+      <a class="btn btn-primary" href={home}>{t.notFound.back}</a>
       <ul role="list" class="langs">
         {
           LOCALES.filter((l) => l !== 'en').map((l) => (
@@ -29,18 +30,20 @@ const t = useDict('en');
 
 <style>
   .nf {
-    padding-block: clamp(80px, 14vw, 160px);
+    padding-block: clamp(72px, 12vw, 144px);
   }
 
   .code {
-    margin-bottom: 12px;
-    color: var(--accent);
+    margin-bottom: 16px;
+    color: var(--muted);
     font-family: var(--mono);
+    font-size: 0.875rem;
     font-weight: 600;
   }
 
   h1 {
-    font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+    max-width: 16ch;
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
   }
 
   .lead {
@@ -51,13 +54,20 @@ const t = useDict('en');
     display: flex;
     flex-wrap: wrap;
     gap: 8px 20px;
-    margin: 40px 0 0;
+    margin: 44px 0 0;
     padding: 0;
     list-style: none;
     font-size: 0.9375rem;
   }
 
   .langs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--muted);
+  }
+
+  .langs a:hover {
+    color: var(--ink);
   }
 </style>

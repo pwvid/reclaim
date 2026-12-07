@@ -3,20 +3,25 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 /**
- * The public origin used for canonical URLs, hreflang, Open Graph and the sitemap.
- * Set SITE_URL in Vercel once a custom domain is attached; until then the
- * project's production *.vercel.app domain (provided by Vercel at build time) is used.
+ * GitHub Pages project site: https://pwvid.github.io/reclaim/
+ *
+ * SITE_URL and BASE_PATH are overridden by the Pages workflow when the
+ * deployment target changes. The defaults keep local builds and previews on the
+ * same project path the public site uses.
  */
 function siteUrl() {
-  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
-  }
-  return 'http://localhost:4321';
+  return (process.env.SITE_URL ?? 'https://pwvid.github.io').replace(/\/+$/, '');
+}
+
+function basePath() {
+  const raw = process.env.BASE_PATH ?? '/reclaim';
+  if (!raw || raw === '/') return '/';
+  return `/${raw.replace(/^\/+|\/+$/g, '')}`;
 }
 
 export default defineConfig({
   site: siteUrl(),
+  base: basePath(),
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'always' },
   compressHTML: true,

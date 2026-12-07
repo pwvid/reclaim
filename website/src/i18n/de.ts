@@ -163,7 +163,7 @@ const de: Dict = {
   },
   cta: {
     title: 'Je früher du scannst, desto besser die Chancen.',
-    body: 'Reclaim ist kostenlos, und der Installer ist kleiner als 10 MB.',
+    body: 'Reclaim ist kostenlos und quelloffen. Jeder Download ist signiert.',
   },
   download: {
     title: 'Reclaim herunterladen',

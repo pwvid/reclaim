@@ -19,18 +19,20 @@ const release = await getRelease();
 const payload = {
   version: release.version,
   urls: Object.fromEntries(Object.entries(release.downloads).map(([id, d]) => [id, d.url])),
+  built: Date.now(),
 };
 ---
 
 <script is:inline type="application/json" id="release-data" set:html={JSON.stringify(payload)} />
 
 <script>
-  type State = { version: string; urls: Record<string, string> };
+  type State = { version: string; urls: Record<string, string>; built?: number };
   type Os = 'windows' | 'macos' | 'linux';
 
   const REPO = 'pwvid/reclaim';
   const CACHE_KEY = 'reclaim:latest-release';
   const CACHE_MS = 60 * 60 * 1000;
+  const FRESH_MS = 24 * 60 * 60 * 1000;
 
   const el = document.getElementById('release-data');
   const state: State = el ? JSON.parse(el.textContent || '{}') : { version: '', urls: {} };
@@ -123,6 +125,8 @@ const payload = {
   }
 
   async function latest(): Promise<string | null> {
+    // A fresh build already knows the latest release; do not call the API.
+    if (state.built && Date.now() - state.built < FRESH_MS) return null;
     try {
       const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
       if (cached && Date.now() - cached.at < CACHE_MS) return cached.tag;
